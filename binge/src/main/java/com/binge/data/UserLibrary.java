@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
 import java.util.List;
 
 /** Saves per-user data across restarts: the My List shelf, recent trailers, and sound/theme settings.
@@ -24,7 +23,7 @@ public final class UserLibrary {
 
     private static final int MAX_RECENT = 10;
 
-    /** What is written on the disk */
+    /** Persistent representation of the library. */
     public record Snapshot(List<String> myList, List<String> recent, boolean soundEnabled, boolean lightTheme) {
         public Snapshot {
             myList = myList == null ? List.of() : List.copyOf(myList);
@@ -80,8 +79,7 @@ public final class UserLibrary {
         return Bindings.createBooleanBinding(() -> myList.contains(movie.id()), myList);
     }
 
-    /** Adds the movie when absent, removes it otherwise. 
-    Returns {@code true} if it is now in the list. */
+    /** Adds the movie when absent or removes it when present. Returns whether it is now listed. */
     public boolean toggleMyList(Movie movie) {
         if (myList.remove(movie.id())) {
             return false;
@@ -131,7 +129,7 @@ public final class UserLibrary {
             Files.createDirectories(file.getParent());
             Path temp = file.resolveSibling(file.getFileName() + ".tmp");
             mapper.writerWithDefaultPrettyPrinter().writeValue(temp.toFile(),
-                    new Snapshot(new ArrayList<>(myList), new ArrayList<>(recent), soundEnabled.get(), lightTheme.get()));
+                    new Snapshot(myList, recent, soundEnabled.get(), lightTheme.get()));
             Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             System.err.println("Could not save library: " + e.getMessage());

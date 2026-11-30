@@ -18,9 +18,10 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/** Teh custom control bar drawn over the video: timeline, play/pause, skip, buttons, 
-volume, elapsed/totaltime, and the full-screen toggle. Every control is a plain node
-{button} wired to the YouTubePlayer properties*/
+/**
+ * Custom control bar drawn over the video: timeline, playback, skip, volume, elapsed time, and
+ * full-screen controls. Each control is a JavaFX node wired to {@link YouTubePlayer} properties.
+ */
 final class PlayerControls extends VBox {
 
     private final YouTubePlayer player;

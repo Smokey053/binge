@@ -30,9 +30,11 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
-/** the full-window trailer player: a top bar, the {link VideoStage}, movie details, and a 
-"More like this" shelf. it owns the {YouTubePlayer link}, handles keyboard shortcuts
-and full-screen mode and adapts to every window size.*/
+/**
+ * Full-window trailer player with a top bar, {@link VideoStage}, movie details, and a related
+ * titles shelf. It owns the {@link YouTubePlayer}, handles keyboard shortcuts and full-screen
+ * mode, and adapts to the window size.
+ */
 public final class PlayerView extends StackPane {
 
     private static final double SEEK_STEP = 5;

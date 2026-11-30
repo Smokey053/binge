@@ -13,8 +13,8 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
-/**The landing page: the featured hero banner, the viewer's own shelves (recently watched and
- My List when they exist) and one labelled row per genre category.
+/**
+ * Landing page with the featured banner, personal shelves, and one row per genre category.
  */
 public final class HomeView extends StackPane {
 
@@ -65,10 +65,6 @@ public final class HomeView extends StackPane {
 
     public void onHidden() {
         hero.pause();
-    }
-
-    public int categoryRowCount() {
-        return categoryRows.getChildren().size();
     }
 
     private void rebuildPersonalRows() {

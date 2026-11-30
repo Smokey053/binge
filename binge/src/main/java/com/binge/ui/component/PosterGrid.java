@@ -8,8 +8,9 @@ import javafx.scene.layout.Region;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A responsive wall of thumbnails. The number of columns follows the available width so cards
- never get smaller than {MIN_CARD_WIDTH}px; the leftover space is shared between them.
+/**
+ * A responsive wall of thumbnails. Column count follows the available width so cards never fall
+ * below the minimum width and remaining space is distributed evenly.
  */
 public final class PosterGrid extends Region {
 
@@ -35,10 +36,6 @@ public final class PosterGrid extends Region {
         }
         getChildren().addAll(cards);
         requestLayout();
-    }
-
-    public int size() {
-        return cards.size();
     }
 
     private int columns(double width) {

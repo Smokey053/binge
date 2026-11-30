@@ -3,7 +3,7 @@ package com.binge.model;
 import java.util.List;
 import java.util.Locale;
 
-/** One movie in the catalog. Instances cannot change and are read straight from {catalog.json}*/
+/** One immutable movie record read directly from {@code catalog.json}. */
 public record Movie(
         String id,
         String title,

@@ -2,8 +2,10 @@ package com.binge.player;
 
 import java.util.Locale;
 
-/** One reading from the JavaScript bridge in {player.html}, sent as 
-{api|playerstate|time|duration|loadedFraction|errorCode}*/
+/**
+ * One reading from the JavaScript bridge in {@code player.html}, encoded as
+ * {@code api|playerState|time|duration|loadedFraction|errorCode}.
+ */
 record PlayerSnapshot(String api, int playerState, double time, double duration, double loaded, int error) {
 
     /** Returns {@code null} when the text is missing or malformed (e.g. the page is still loading). */

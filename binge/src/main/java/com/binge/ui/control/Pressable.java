@@ -9,7 +9,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 
-/** Base class of every clickable element in the app.*/
+/** Base class for clickable elements in the app. */
 public abstract class Pressable extends StackPane {
 
     private Runnable onAction = () -> { };

@@ -2,7 +2,6 @@ package com.binge.ui.control;
 
 import com.binge.util.Fmt;
 import javafx.scene.Node;
-import javafx.scene.control.ScrollBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.input.ScrollEvent;
 
@@ -35,10 +34,5 @@ public final class PageScroll extends ScrollPane {
 
     public void scrollToTop() {
         setVvalue(0);
-    }
-
-    /** The vertical scroll bar, exposed so views can react to it if they ever need to. */
-    public ScrollBar verticalBar() {
-        return (ScrollBar) lookup(".scroll-bar:vertical");
     }
 }

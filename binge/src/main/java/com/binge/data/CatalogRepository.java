@@ -8,10 +8,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 
-/** Reads the movie catalog ships with the application. */
+/** Reads the movie catalog bundled with the application. */
 public final class CatalogRepository {
 
-    /** Where the catalog lives on the classpath */
+    /** Classpath location of the catalog. */
     public static final String CATALOG_RESOURCE = "/com/binge/catalog.json";
 
     private CatalogRepository() {

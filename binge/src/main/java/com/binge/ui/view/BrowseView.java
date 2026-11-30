@@ -55,10 +55,6 @@ public final class BrowseView extends GalleryView {
         scrollToTop();
     }
 
-    public int visibleCount() {
-        return gridSize();
-    }
-
     private VBox buildFilters() {
         FlowPane genres = new FlowPane(8, 8);
         categoryChips.put(null, chip("All", genres, () -> showCategory(null)));
@@ -88,17 +84,17 @@ public final class BrowseView extends GalleryView {
     }
 
     private void refresh() {
-        List<Movie> movies = new ArrayList<>(categoryId == null
+        Category category = categoryId == null ? null : context.catalog().category(categoryId).orElse(null);
+        List<Movie> movies = new ArrayList<>(category == null
                 ? context.catalog().allMovies()
-                : context.catalog().category(categoryId).map(Category::movies).orElse(List.of()));
+                : category.movies());
         if (sort.comparator != null) {
             movies.sort(sort.comparator);
         }
-        String name = categoryId == null ? "Browse"
-                : context.catalog().category(categoryId).map(Category::name).orElse("Browse");
-        String detail = categoryId == null
+        String name = category == null ? "Browse" : category.name();
+        String detail = category == null
                 ? "All " + movies.size() + " titles across " + context.catalog().categories().size() + " genres"
-                : context.catalog().category(categoryId).map(Category::tagline).orElse("");
+                : category.tagline();
         setHeading(name, detail);
         categoryChips.forEach((id, chip) -> chip.setSelected(java.util.Objects.equals(id, categoryId)));
         sortChips.forEach((option, chip) -> chip.setSelected(option == sort));

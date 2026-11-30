@@ -6,7 +6,6 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
-import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyDoubleProperty;
@@ -24,9 +23,11 @@ import javafx.util.Duration;
 
 import java.util.regex.Pattern;
 
-/** Plays YouTube trailers inside the app. A link hosts the official YouTube IFrame player 
-(served by {PlayerServer}); this class hides that behind plain JavaFX properties and methods so the UI
-can draw its own controls. Video always streams from YouTube, nothing is stored locally.*/
+/**
+ * Plays YouTube trailers inside the app. {@link PlayerServer} hosts the official IFrame player;
+ * this class exposes JavaFX properties and commands so the UI can draw custom controls. Video
+ * always streams from YouTube and is never stored locally.
+ */
 public final class YouTubePlayer {
 
     /** Playback state as seen by the UI. */
@@ -299,7 +300,4 @@ public final class YouTubePlayer {
         return muted;
     }
 
-    public ObjectProperty<State> stateObjectProperty() {
-        return state;
-    }
 }

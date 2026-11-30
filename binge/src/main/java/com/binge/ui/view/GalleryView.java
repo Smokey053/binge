@@ -16,8 +16,10 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
-/** Common layout for the grid pages (Browse, MyList, Search results): a heading,
-an optional filter bar, the responsive {link poster grid}, and an empty-state message*/
+/**
+ * Common layout for grid pages: a heading, optional filters, a responsive poster grid, and an
+ * empty-state message.
+ */
 public abstract class GalleryView extends StackPane {
 
     private final Label heading = new Label();
@@ -62,8 +64,9 @@ public abstract class GalleryView extends StackPane {
     protected void setHeading(String title, String detail) {
         heading.setText(title);
         this.detail.setText(detail == null ? "" : detail);
-        this.detail.setVisible(detail != null && !detail.isBlank());
-        this.detail.setManaged(detail != null && !detail.isBlank());
+        boolean hasDetail = detail != null && !detail.isBlank();
+        this.detail.setVisible(hasDetail);
+        this.detail.setManaged(hasDetail);
     }
 
     protected void setFilters(Node filters) {
@@ -79,10 +82,6 @@ public abstract class GalleryView extends StackPane {
         emptyTitle.setText(title);
         emptyMessage.setText(message);
         emptyAction.getChildren().setAll(action == null ? List.of() : List.of(action));
-    }
-
-    protected int gridSize() {
-        return grid.size();
     }
 
     public void scrollToTop() {

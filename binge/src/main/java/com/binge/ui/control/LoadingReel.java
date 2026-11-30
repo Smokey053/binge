@@ -153,6 +153,7 @@ public final class LoadingReel extends VBox {
         animations.add(spin);
         return sweep;
     }
+
     private StackPane buildDots() {
         HBox dots = new HBox(7);
         dots.setAlignment(Pos.CENTER);

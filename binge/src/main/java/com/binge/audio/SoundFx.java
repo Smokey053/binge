@@ -4,16 +4,13 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.media.AudioClip;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
 
 /**
-  Plays the UI sound effects. Sounds are generated once, and  saved to a temporary folder (JavaFX
-  needs a URL) and played fast (with low latency). If there is no audio device,
-  It turns itself off quietly instead of crashing.
+  Plays bundled UI sound effects with low latency. If there is no audio device, it turns itself
+  off quietly instead of crashing.
  */
 public final class SoundFx {
 
@@ -21,7 +18,6 @@ public final class SoundFx {
 
     private final BooleanProperty enabled = new SimpleBooleanProperty(true);
     private final Map<Sound, AudioClip> clips = new EnumMap<>(Sound.class);
-    private Path folder;
     private boolean unavailable;
     private long lastHover;
 
@@ -49,7 +45,7 @@ public final class SoundFx {
         }
     }
 
-    /** Pre-builds all sounds so the first hover plays without lag */
+    /** Pre-loads all sounds so the first hover plays without lag. */
     public void warmUp() {
         for (Sound sound : Sound.values()) {
             try {
@@ -62,28 +58,10 @@ public final class SoundFx {
     }
 
     private AudioClip createClip(Sound sound) {
-        try {
-            if (folder == null) {
-                folder = Files.createTempDirectory("binge-sfx");
-                Runtime.getRuntime().addShutdownHook(new Thread(this::cleanUp));
-            }
-            Path file = folder.resolve(sound.name().toLowerCase() + ".wav");
-            Files.write(file, sound.renderWav());
-            return new AudioClip(file.toUri().toString());
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot write sound effect", e);
+        URL resource = SoundFx.class.getResource(sound.resourcePath());
+        if (resource == null) {
+            throw new IllegalStateException("Missing sound effect: " + sound.resourcePath());
         }
-    }
-
-    private void cleanUp() {
-        if (folder == null) {
-            return;
-        }
-        try (var files = Files.list(folder)) {
-            files.forEach(f -> f.toFile().delete());
-            Files.deleteIfExists(folder);
-        } catch (IOException ignored) {
-            // temp files are harmless if they cannot be removed
-        }
+        return new AudioClip(resource.toExternalForm());
     }
 }
