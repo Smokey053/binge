@@ -28,7 +28,8 @@ import java.util.regex.Pattern;
  * this class exposes JavaFX properties and commands so the UI can draw custom controls. Video
  * always streams from YouTube and is never stored locally.
  */
-public final class YouTubePlayer {
+public final class YouTubePlayer 
+{
 
     /** Playback state as seen by the UI. */
     public enum State { IDLE, LOADING, PLAYING, PAUSED, BUFFERING, ENDED, ERROR }
@@ -60,7 +61,8 @@ public final class YouTubePlayer {
     private long requestedAt;
     private boolean kicked;
 
-    public YouTubePlayer() {
+    public YouTubePlayer() 
+    {
         view.setContextMenuEnabled(false);
         view.setMouseTransparent(true);
         view.setFocusTraversable(false);
@@ -69,7 +71,8 @@ public final class YouTubePlayer {
             if (now == Worker.State.SUCCEEDED) {
                 pageReady = true;
                 pushAudio();
-                if (requestedId != null) {
+                if (requestedId != null) 
+                {
                     script("load('" + requestedId + "')");
                 }
             } else if (now == Worker.State.FAILED && requestedId != null) {
@@ -81,20 +84,24 @@ public final class YouTubePlayer {
     }
 
     /** The node that renders the video. It ignores the mouse; the UI draws its own controls on top. */
-    public WebView view() {
+    public WebView view() 
+    {
         return view;
     }
 
     /** Starts loading the player page in advance so the first trailer opens quickly. */
-    public void prepare() {
-        if (!pageRequested) {
+    public void prepare() 
+    {
+        if (!pageRequested) 
+        {
             pageRequested = true;
             engine.load(server.start());
         }
     }
 
     /** Loads a trailer by YouTube id and starts playing it as soon as it is ready. */
-    public void load(String videoId) {
+    public void load(String videoId) 
+    {
         if (videoId == null || !VIDEO_ID.matcher(videoId).matches()) {
             throw new IllegalArgumentException("Not a YouTube video id: " + videoId);
         }
@@ -115,21 +122,26 @@ public final class YouTubePlayer {
     }
 
     /** Re-attempts the last requested trailer, e.g. after a network error. */
-    public void retry() {
-        if (requestedId != null) {
+    public void retry() 
+    {
+        if (requestedId != null) 
+        {
             load(requestedId);
         }
     }
 
-    public void play() {
+    public void play() 
+    {
         script("play()");
     }
 
-    public void pause() {
+    public void pause() 
+    {
         script("pause()");
     }
 
-    public void togglePlayPause() {
+    public void togglePlayPause() 
+    {
         switch (state.get()) {
             case PLAYING, BUFFERING -> pause();
             case ENDED -> {
@@ -141,21 +153,25 @@ public final class YouTubePlayer {
         }
     }
 
-    public void seekTo(double seconds) {
+    public void seekTo(double seconds) 
+    {
         double target = Fmt.clamp(seconds, 0, duration.get() > 0 ? duration.get() : Double.MAX_VALUE);
         currentTime.set(target);
         script("seek(" + target + ")");
-        if (state.get() == State.ENDED) {
+        if (state.get() == State.ENDED) 
+        {
             state.set(State.PAUSED);
         }
     }
 
-    public void seekBy(double deltaSeconds) {
+    public void seekBy(double deltaSeconds) 
+    {
         seekTo(currentTime.get() + deltaSeconds);
     }
 
     /** Stops playback and frees the stream; the player page stays loaded for the next trailer. */
-    public void stop() {
+    public void stop() 
+    {
         poller.stop();
         requestedId = null;
         started.set(false);
@@ -164,19 +180,22 @@ public final class YouTubePlayer {
     }
 
     /** Releases the local server; call when the application exits. */
-    public void dispose() {
+    public void dispose() 
+    {
         poller.stop();
         engine.load(null);
         server.close();
     }
 
-    private void pushAudio() {
+    private void pushAudio() 
+    {
         if (pageReady) {
             script("setAudio(" + Math.round(volume.get() * 100) + "," + (muted.get() ? 1 : 0) + ")");
         }
     }
 
-    private Object script(String js) {
+    private Object script(String js) 
+    {
         if (!pageReady) {
             return null;
         }
@@ -187,7 +206,8 @@ public final class YouTubePlayer {
         }
     }
 
-    private void poll() {
+    private void poll() 
+    {
         PlayerSnapshot s = PlayerSnapshot.parse(script("snap()"));
         long waited = System.nanoTime() - requestedAt;
         if (s == null) {
@@ -196,21 +216,26 @@ public final class YouTubePlayer {
             }
             return;
         }
-        if (s.error() != 0) {
+        if (s.error() != 0) 
+        {
             fail(s.error());
             return;
         }
-        switch (s.playerState()) {
-            case 1 -> {
+        switch (s.playerState()) 
+        {
+            case 1 -> 
+                {
                 started.set(true);
                 state.set(State.PLAYING);
             }
-            case 2 -> {
+            case 2 -> 
+                {
                 started.set(true);
                 state.set(State.PAUSED);
             }
             case 3 -> state.set(started.get() ? State.BUFFERING : State.LOADING);
-            case 0 -> {
+            case 0 -> 
+                {
                 started.set(true);
                 state.set(State.ENDED);
             }
@@ -225,20 +250,24 @@ public final class YouTubePlayer {
                 }
             }
         }
-        if (!started.get() && waited > LOAD_TIMEOUT_NANOS) {
+        if (!started.get() && waited > LOAD_TIMEOUT_NANOS) 
+        {
             fail(ERROR_TIMEOUT);
             return;
         }
-        if (s.duration() > 0) {
+        if (s.duration() > 0) 
+        {
             duration.set(s.duration());
         }
-        if (state.get() != State.LOADING) {
+        if (state.get() != State.LOADING) 
+        {
             currentTime.set(s.time());
         }
         loaded.set(s.loaded());
     }
 
-    private void fail(int code) {
+    private void fail(int code) 
+    {
         poller.stop();
         errorCode.set(code);
         state.set(State.ERROR);
@@ -246,34 +275,41 @@ public final class YouTubePlayer {
 
     /** True when the video owner disabled embedding, so the trailer can only be watched on 
     youtube.com. */
-    public static boolean isEmbeddingBlocked(int code) {
+    public static boolean isEmbeddingBlocked(int code) 
+    {
         return code == 101 || code == 150 || code == 152 || code == 153;
     }
 
     /** A short user-friendly explanation for a YouTube error code. */
-    public static String describeError(int code) {
-        return switch (code) {
-            case ERROR_TIMEOUT -> "We couldn't reach YouTube. Check your internet connection and try again.";
+    public static String describeError(int code) 
+    {
+        return switch (code) 
+        {
+            case ERROR_TIMEOUT -> "Could not reach YouTube. Check your internet connection and try again.";
             case 2, 5 -> "YouTube could not play this trailer in the embedded player.";
             case 100 -> "This trailer has been removed or made private.";
-            case 101, 150, 152, 153 -> "The owner of this trailer doesn't allow it to be played inside other apps.";
-            default -> "Something went wrong while loading the trailer (code " + code + ").";
+            case 101, 150, 152, 153 -> "The owner of this trailer does not allow it to be played inside other apps.";
+            default -> "Error while loading the trailer (code " + code + ").";
         };
     }
 
-    public ReadOnlyObjectProperty<State> stateProperty() {
+    public ReadOnlyObjectProperty<State> stateProperty() 
+    {
         return state.getReadOnlyProperty();
     }
 
-    public State getState() {
+    public State getState() 
+    {
         return state.get();
     }
 
-    public ReadOnlyDoubleProperty currentTimeProperty() {
+    public ReadOnlyDoubleProperty currentTimeProperty() 
+    {
         return currentTime.getReadOnlyProperty();
     }
 
-    public ReadOnlyDoubleProperty durationProperty() {
+    public ReadOnlyDoubleProperty durationProperty() 
+    {
         return duration.getReadOnlyProperty();
     }
 
@@ -283,7 +319,8 @@ public final class YouTubePlayer {
     }
 
     /** True once the current trailer has begun playing (used to hide the loading animation). */
-    public ReadOnlyBooleanProperty startedProperty() {
+    public ReadOnlyBooleanProperty startedProperty() 
+    {
         return started.getReadOnlyProperty();
     }
 
@@ -292,11 +329,13 @@ public final class YouTubePlayer {
     }
 
     /** Volume from 0 to 1. */
-    public DoubleProperty volumeProperty() {
+    public DoubleProperty volumeProperty() 
+    {
         return volume;
     }
 
-    public BooleanProperty mutedProperty() {
+    public BooleanProperty mutedProperty() 
+    {
         return muted;
     }
 
