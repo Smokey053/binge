@@ -15,7 +15,8 @@ import java.util.concurrent.Executors;
  * rejects embedded videos from file and about origins, so this local server supplies a real HTTP
  * origin. It serves one page and accepts connections only from the local machine.
  */
-final class PlayerServer implements AutoCloseable {
+final class PlayerServer implements AutoCloseable 
+{
 
     private static final String PAGE_RESOURCE = "/com/binge/player.html";
 
@@ -23,18 +24,21 @@ final class PlayerServer implements AutoCloseable {
     private ExecutorService executor;
 
     /** Starts the server (once) and returns the page URL. */
-    synchronized String start() {
+    synchronized String start() 
+    {
         if (server == null) {
             try {
                 byte[] page = readPage();
                 server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-                executor = Executors.newSingleThreadExecutor(r -> {
+                executor = Executors.newSingleThreadExecutor(r -> 
+                                                             {
                     Thread t = new Thread(r, "binge-player-server");
                     t.setDaemon(true);
                     return t;
                 });
                 server.setExecutor(executor);
-                server.createContext("/player", exchange -> {
+                server.createContext("/player", exchange -> 
+                                     {
                     exchange.getResponseHeaders().add("Content-Type", "text/html; charset=utf-8");
                     exchange.getResponseHeaders().add("Cache-Control", "no-store");
                     exchange.sendResponseHeaders(200, page.length);
@@ -50,7 +54,8 @@ final class PlayerServer implements AutoCloseable {
         return "http://127.0.0.1:" + server.getAddress().getPort() + "/player";
     }
 
-    private static byte[] readPage() throws IOException {
+    private static byte[] readPage() throws IOException 
+    {
         try (InputStream in = PlayerServer.class.getResourceAsStream(PAGE_RESOURCE)) {
             if (in == null) {
                 throw new IOException("Missing resource " + PAGE_RESOURCE);
@@ -60,7 +65,8 @@ final class PlayerServer implements AutoCloseable {
     }
 
     @Override
-    public synchronized void close() {
+    public synchronized void close() 
+    {
         if (server != null) {
             server.stop(0);
             executor.shutdownNow();
