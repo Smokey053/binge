@@ -6,18 +6,23 @@ import java.util.Locale;
  * One reading from the JavaScript bridge in {@code player.html}, encoded as
  * {@code api|playerState|time|duration|loadedFraction|errorCode}.
  */
-record PlayerSnapshot(String api, int playerState, double time, double duration, double loaded, int error) {
+record PlayerSnapshot(String api, int playerState, double time, double duration, double loaded, int error)
+    {
 
     /** Returns {@code null} when the text is missing or malformed (e.g. the page is still loading). */
-    static PlayerSnapshot parse(Object raw) {
-        if (!(raw instanceof String text)) {
+    static PlayerSnapshot parse(Object raw) 
+    {
+        if (!(raw instanceof String text)) 
+        {
             return null;
         }
         String[] parts = text.split("\\|");
-        if (parts.length < 6) {
+        if (parts.length < 6) 
+        {
             return null;
         }
-        try {
+        try 
+            {
             return new PlayerSnapshot(
                     parts[0].toLowerCase(Locale.ROOT),
                     (int) Double.parseDouble(parts[1]),
@@ -30,11 +35,13 @@ record PlayerSnapshot(String api, int playerState, double time, double duration,
         }
     }
 
-    boolean apiReady() {
+    boolean apiReady() 
+    {
         return "ready".equals(api);
     }
 
-    private static double number(String text) {
+    private static double number(String text) 
+    {
         double value = Double.parseDouble(text);
         return Double.isFinite(value) ? value : 0;
     }
